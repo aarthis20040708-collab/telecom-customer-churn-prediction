@@ -1,9 +1,10 @@
+import importlib
 import json
+import sys
 from pathlib import Path
 import joblib
 import pandas as pd
 import streamlit as st
-from train_model import train_and_save_artifacts
 
 st.set_page_config(page_title="Telecom Churn Dashboard", layout="wide")
 
@@ -20,7 +21,12 @@ def load_production_assets():
         feature_cols = joblib.load(BASE_DIR / "feature_columns.pkl")
         return model, scaler, encoders, feature_cols, None
     except Exception:
-        return train_and_save_artifacts(
+        if str(BASE_DIR) not in sys.path:
+            sys.path.insert(0, str(BASE_DIR))
+        import train_model
+
+        importlib.reload(train_model)
+        return train_model.train_and_save_artifacts(
             base_dir=BASE_DIR, save_to_disk=False, verbose=False
         )
 

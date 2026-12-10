@@ -3,6 +3,7 @@ from pathlib import Path
 import joblib
 import pandas as pd
 import streamlit as st
+from train_model import train_and_save_artifacts
 
 st.set_page_config(page_title="Telecom Churn Dashboard", layout="wide")
 
@@ -11,16 +12,23 @@ BASE_DIR = Path(__file__).resolve().parent
 
 @st.cache_resource
 def load_production_assets():
-    """Load serialized model, scaler, categorical encoders, and feature column order."""
-    model = joblib.load(BASE_DIR / "churn_model.pkl")
-    scaler = joblib.load(BASE_DIR / "scaler.pkl")
-    encoders = joblib.load(BASE_DIR / "encoders.pkl")
-    feature_cols = joblib.load(BASE_DIR / "feature_columns.pkl")
-    return model, scaler, encoders, feature_cols
+    """Load serialized assets, rebuilding in memory if pickle/sklearn versions mismatch."""
+    try:
+        model = joblib.load(BASE_DIR / "churn_model.pkl")
+        scaler = joblib.load(BASE_DIR / "scaler.pkl")
+        encoders = joblib.load(BASE_DIR / "encoders.pkl")
+        feature_cols = joblib.load(BASE_DIR / "feature_columns.pkl")
+        return model, scaler, encoders, feature_cols, None
+    except Exception:
+        return train_and_save_artifacts(
+            base_dir=BASE_DIR, save_to_disk=False, verbose=False
+        )
 
 
-def load_model_metrics():
-    """Load saved evaluation metrics if train_model.py has been run."""
+def load_model_metrics(fallback_summary=None):
+    """Load saved evaluation metrics if available, or return the rebuilt summary."""
+    if fallback_summary is not None:
+        return fallback_summary
     metrics_path = BASE_DIR / "model_metrics.json"
     if not metrics_path.exists():
         return None
@@ -28,8 +36,8 @@ def load_model_metrics():
         return json.load(f)
 
 
-model, scaler, encoders, feature_cols = load_production_assets()
-metrics_summary = load_model_metrics()
+model, scaler, encoders, feature_cols, rebuilt_summary = load_production_assets()
+metrics_summary = load_model_metrics(rebuilt_summary)
 
 st.title("📞 Telecom Customer Retention & Churn Risk Hub")
 st.markdown("Adjust the real-time operational usage metrics below to predict customer cancellation risk profiles.")

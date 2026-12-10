@@ -1,0 +1,48 @@
+{
+  "dataset": {
+    "total_rows": 3333,
+    "train_rows": 2666,
+    "test_rows": 667,
+    "churn_count": 483,
+    "churn_rate_pct": 14.49
+  },
+  "best_model": "Random Forest",
+  "models": [
+    {
+      "model": "Logistic Regression",
+      "train_accuracy": 86.23,
+      "test_accuracy": 85.31,
+      "precision": 0.4595,
+      "recall": 0.1789,
+      "f1_score": 0.2576,
+      "roc_auc": 0.8259
+    },
+    {
+      "model": "Random Forest",
+      "train_accuracy": 100.0,
+      "test_accuracy": 95.35,
+      "precision": 0.9571,
+      "recall": 0.7053,
+      "f1_score": 0.8121,
+      "roc_auc": 0.9286
+    },
+    {
+      "model": "AdaBoost",
+      "train_accuracy": 88.52,
+      "test_accuracy": 88.76,
+      "precision": 0.6471,
+      "recall": 0.4632,
+      "f1_score": 0.5399,
+      "roc_auc": 0.8787
+    },
+    {
+      "model": "XGBoost",
+      "train_accuracy": 98.12,
+      "test_accuracy": 95.8,
+      "precision": 0.9241,
+      "recall": 0.7684,
+      "f1_score": 0.8391,
+      "roc_auc": 0.9184
+    }
+  ]
+}
